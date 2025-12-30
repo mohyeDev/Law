@@ -1,223 +1,239 @@
 <!DOCTYPE html>
-<html lang="ar">
+<html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <title>Course Videos</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة القائد التعليمية | Elkaed Courses</title>
 
-  <!-- HLS -->
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
 
-  <style>
-    body {
-      font-family: "Segoe UI", Tahoma, sans-serif;
-      direction: rtl;
-      background: #f3f6ff;
-      padding: 20px;
-    }
+    <style>
+        :root {
+            --primary: #4e73df;
+            --secondary: #1cc88a;
+            --accent: #f6c23e;
+            --bg: #f8f9fc;
+            --text-main: #2e384d;
+            --white: #ffffff;
+            --grad: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+            --shadow: 0 8px 30px rgba(0,0,0,0.05);
+        }
 
-    h2 {
-      text-align: center;
-      margin-bottom: 25px;
-    }
+        * { box-sizing: border-box; transition: all 0.3s ease; }
 
-    .controls {
-      display: flex;
-      gap: 15px;
-      justify-content: center;
-      margin-bottom: 30px;
-      flex-wrap: wrap;
-    }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0; padding: 0;
+        }
 
-    select {
-      padding: 10px 15px;
-      border-radius: 8px;
-      border: 1px solid #ccc;
-      min-width: 220px;
-      font-size: 14px;
-    }
+        /* --- شاشة السؤال (النكتة) --- */
+        #welcome-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--grad);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            text-align: center;
+            flex-direction: column;
+            color: white;
+            padding: 20px;
+        }
 
-    .chapter {
-      background: #fff;
-      border-radius: 14px;
-      padding: 20px;
-      margin-bottom: 25px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
-    }
+        #welcome-overlay h1 {
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
 
-    .chapter-title {
-      font-size: 20px;
-      font-weight: bold;
-      margin-bottom: 15px;
-      color: #2c3e50;
-      border-right: 5px solid #4e73df;
-      padding-right: 10px;
-    }
+        .btn-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
 
-    .lecture {
-      background: #f8faff;
-      border-radius: 10px;
-      padding: 15px;
-      margin-bottom: 15px;
-    }
+        .choice-btn {
+            padding: 15px 50px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
 
-    .lecture-title {
-      font-weight: bold;
-      margin-bottom: 10px;
-    }
+        .yes-btn { background: var(--secondary); color: white; }
+        .no-btn { background: #e74c3c; color: white; }
 
-    .btn {
-      background: #4e73df;
-      color: #fff;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 14px;
-    }
+        .choice-btn:hover { transform: scale(1.1); filter: brightness(1.1); }
 
-    .btn:hover {
-      background: #2e59d9;
-    }
+        /* --- المحتوى الرئيسي --- */
+        #main-app { display: none; }
 
-    .video-container {
-      display: none;
-      margin-top: 12px;
-    }
+        header {
+            background: var(--white);
+            padding: 1rem 5%;
+            box-shadow: var(--shadow);
+            position: sticky; top: 0; z-index: 1000;
+            display: flex; justify-content: space-between; align-items: center;
+        }
 
-    video {
-      width: 100%;
-      border-radius: 10px;
-      background: #000;
-    }
-  </style>
+        .logo {
+            font-weight: 700; font-size: 1.5rem;
+            background: var(--grad);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        .container { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
+        h2.section-title { margin: 40px 0 20px; font-size: 1.4rem; border-right: 5px solid var(--primary); padding-right: 15px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; }
+        .card { background: var(--white); border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); border: 1px solid rgba(0,0,0,0.03); cursor: pointer; }
+        .card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(78, 115, 223, 0.15); }
+        .card-img-wrapper { height: 220px; background: #f3f4f6; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .card img { width: 100%; height: 100%; object-fit: contain; }
+        .card .info { padding: 20px; text-align: center; }
+        .chapter { background: var(--white); margin: 25px 0; border-radius: 24px; padding: 25px; box-shadow: var(--shadow); }
+        .chapter-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 20px; color: var(--primary); }
+        .lecture { background: #fdfdfd; border: 1px solid #edf0f7; padding: 18px; border-radius: 15px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; gap: 15px; }
+        .btn { background: var(--grad); color: white; border: none; padding: 10px 24px; border-radius: 12px; font-weight: 600; cursor: pointer; }
+        .video-container { display: none; margin-top: 20px; width: 100%; border-radius: 20px; overflow: hidden; background: #000; }
+        video { width: 100%; display: block; }
+
+        @media (max-width: 768px) {
+            .grid { grid-template-columns: 1fr; }
+            .lecture { flex-direction: column; text-align: center; }
+            #welcome-overlay h1 { font-size: 1.8rem; }
+        }
+    </style>
 </head>
 <body>
 
-<h2>📚 منصة الكورسات</h2>
-
-<div class="controls">
-  <select id="sectionSelect">
-    <option value="">اختر القسم</option>
-  </select>
-
-  <select id="courseSelect" disabled>
-    <option value="">اختر الكورس</option>
-  </select>
+<div id="welcome-overlay">
+    <h1 id="question-text">احمد سليم.. هل انت كلب؟ 🐕</h1>
+    <div class="btn-group">
+        <button class="choice-btn yes-btn" onclick="sayYes()">اه</button>
+        <button class="choice-btn no-btn" onclick="sayNo()">لا</button>
+    </div>
 </div>
 
-<div id="content"></div>
+<div id="main-app">
+    <header>
+        <div class="logo">📚 القائد أكاديمي</div>
+    </header>
+
+    <div class="container">
+        <h2 class="section-title">الأقسام المتاحة</h2>
+        <div id="sections" class="grid"></div>
+        <div id="courses-wrapper" style="display:none">
+            <h2 class="section-title">الكورسات المتاحة</h2>
+            <div id="courses" class="grid"></div>
+        </div>
+        <div id="content"></div>
+    </div>
+</div>
 
 <script>
-  const sectionSelect = document.getElementById("sectionSelect");
-  const courseSelect = document.getElementById("courseSelect");
-  const content = document.getElementById("content");
+/* ================= LOGIC FOR NUKTA ================= */
+function sayYes() {
+    alert("اعتراف صريح! اتفضل يا كلب قصدي يا باشا 😂");
+    document.getElementById("welcome-overlay").style.display = "none";
+    document.getElementById("main-app").style.display = "block";
+    loadSections();
+}
 
-  const sectionApi = "https://backend.elkaed-academy.com/api/section/0";
-  const courseApi = "https://backend.elkaed-academy.com/api/course/";
-  const baseVideoUrl = "https://vz-a6f10925-914.b-cdn.net/{videoID}/720p/video.m3u8";
+function sayNo() {
+    alert("لأ انت كلب.. حاول تاني!");
+    // لا يحدث شيء، سيبقى في الصفحة ويختار مرة أخرى
+}
 
-  let sectionsData = [];
+/* ================= CONFIG & API ================= */
+const sectionApi = "https://backend.elkaed-academy.com/api/section/0";
+const courseApi  = "https://backend.elkaed-academy.com/api/course/";
+const imgBase    = "https://backend.elkaed-academy.com/attachments/";
+const videoBase  = "https://vz-a6f10925-914.b-cdn.net/{id}/720p/video.m3u8";
+const fallbackImg = "https://via.placeholder.com/500x300?text=No+Image";
 
-  // تحميل الأقسام
-  fetch(sectionApi)
+const sectionsDiv = document.getElementById("sections");
+const coursesDiv  = document.getElementById("courses");
+const coursesWrap = document.getElementById("courses-wrapper");
+const content      = document.getElementById("content");
+
+let sections = [];
+
+function loadSections() {
+    fetch(sectionApi)
     .then(res => res.json())
-    .then(result => {
-      sectionsData = result.data.sections;
-
-      sectionsData.forEach(section => {
-        if (section.courses.length > 0) {
-          const option = document.createElement("option");
-          option.value = section.id;
-          option.textContent = section.name_ar;
-          sectionSelect.appendChild(option);
-        }
-      });
+    .then(data => {
+        sections = data.data.sections.filter(s => s.courses.length > 0);
+        sectionsDiv.innerHTML = sections.map(sec => `
+            <div class="card" onclick="showCourses(${sec.id})">
+                <div class="card-img-wrapper">
+                    <img src="${sec.photo ? imgBase + sec.photo : fallbackImg}" onerror="this.src='${fallbackImg}'" loading="lazy">
+                </div>
+                <div class="info"><h4>${sec.name_ar}</h4></div>
+            </div>
+        `).join("");
     });
+}
 
-  // عند اختيار القسم
-  sectionSelect.addEventListener("change", () => {
-    courseSelect.innerHTML = '<option value="">اختر الكورس</option>';
+function showCourses(id){
+    coursesWrap.style.display = "block";
+    coursesDiv.innerHTML = "";
     content.innerHTML = "";
-    courseSelect.disabled = true;
+    const sec = sections.find(s => s.id == id);
+    coursesDiv.innerHTML = sec.courses.map(c => `
+        <div class="card" onclick="loadCourse(${c.id})">
+            <div class="card-img-wrapper">
+                <img src="${c.photo ? imgBase + c.photo : fallbackImg}" onerror="this.src='${fallbackImg}'" loading="lazy">
+            </div>
+            <div class="info"><h4>${c.name_ar}</h4></div>
+        </div>
+    `).join("");
+    coursesWrap.scrollIntoView({ behavior: "smooth" });
+}
 
-    const sectionId = sectionSelect.value;
-    if (!sectionId) return;
-
-    const section = sectionsData.find(s => s.id == sectionId);
-
-    section.courses.forEach(course => {
-      const option = document.createElement("option");
-      option.value = course.id;
-      option.textContent = course.name_ar;
-      courseSelect.appendChild(option);
+function loadCourse(id){
+    content.innerHTML = "<p style='text-align:center'>جاري تحميل محتوى الكورس...</p>";
+    fetch(courseApi + id)
+    .then(res => res.json())
+    .then(data => {
+        content.innerHTML = data.data.chapters.map(ch => `
+            <div class="chapter">
+                <div class="chapter-title">📁 ${ch.name_ar}</div>
+                ${ch.lectures.map((l, i) => {
+                    const vidUrl = videoBase.replace("{id}", l.videoID);
+                    const boxId = "video_" + l.videoID;
+                    return `
+                        <div class="lecture">
+                            <div class="lecture-info"><span>${i + 1}.</span> <strong>${l.title}</strong></div>
+                            <button class="btn" onclick="toggleVideo('${boxId}','${vidUrl}')">▶ شاهد الآن</button>
+                        </div>
+                        <div class="video-container" id="${boxId}"><video controls></video></div>
+                    `;
+                }).join("")}
+            </div>
+        `).join("");
+        content.scrollIntoView({ behavior: "smooth" });
     });
+}
 
-    courseSelect.disabled = false;
-  });
-
-  // عند اختيار الكورس
-  courseSelect.addEventListener("change", () => {
-    content.innerHTML = "";
-    const courseId = courseSelect.value;
-    if (!courseId) return;
-
-    fetch(courseApi + courseId)
-      .then(res => res.json())
-      .then(result => {
-        result.data.chapters.forEach(chapter => {
-          const chapterDiv = document.createElement("div");
-          chapterDiv.className = "chapter";
-
-          chapterDiv.innerHTML = `
-            <div class="chapter-title">${chapter.name_ar}</div>
-          `;
-
-          chapter.lectures.forEach((lecture, index) => {
-            const videoUrl = baseVideoUrl.replace("{videoID}", lecture.videoID);
-            const videoBoxId = `video-${lecture.videoID}`;
-
-            const lectureDiv = document.createElement("div");
-            lectureDiv.className = "lecture";
-
-            lectureDiv.innerHTML = `
-              <div class="lecture-title">${index + 1} - ${lecture.title}</div>
-              <button class="btn" onclick="toggleVideo('${videoBoxId}', '${videoUrl}')">
-                ▶ تشغيل الفيديو
-              </button>
-
-              <div class="video-container" id="${videoBoxId}">
-                <video controls></video>
-              </div>
-            `;
-
-            chapterDiv.appendChild(lectureDiv);
-          });
-
-          content.appendChild(chapterDiv);
-        });
-      });
-  });
-
-  function toggleVideo(containerId, videoUrl) {
-    const container = document.getElementById(containerId);
-    const video = container.querySelector("video");
-
-    if (container.style.display === "block") {
-      video.pause();
-      container.style.display = "none";
-      return;
-    }
-
-    container.style.display = "block";
-
+function toggleVideo(id, url){
+    const box = document.getElementById(id);
+    const video = box.querySelector("video");
+    document.querySelectorAll(".video-container").forEach(v => { if (v !== box) v.style.display = "none"; });
+    if (box.style.display === "block") { video.pause(); box.style.display = "none"; return; }
+    box.style.display = "block";
     if (Hls.isSupported()) {
-      const hls = new Hls();
-      hls.loadSource(videoUrl);
-      hls.attachMedia(video);
-    } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
-      video.src = videoUrl;
-    }
-  }
+        const hls = new Hls();
+        hls.loadSource(url);
+        hls.attachMedia(video);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => video.play());
+    } else { video.src = url; video.play(); }
+}
 </script>
 
 </body>
