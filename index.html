@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>Course Videos</title>
+
+  <!-- HLS -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+
+  <style>
+    body {
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      direction: rtl;
+      background: #f3f6ff;
+      padding: 20px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    select {
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      min-width: 220px;
+      font-size: 14px;
+    }
+
+    .chapter {
+      background: #fff;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 25px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    }
+
+    .chapter-title {
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 15px;
+      color: #2c3e50;
+      border-right: 5px solid #4e73df;
+      padding-right: 10px;
+    }
+
+    .lecture {
+      background: #f8faff;
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 15px;
+    }
+
+    .lecture-title {
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .btn {
+      background: #4e73df;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .btn:hover {
+      background: #2e59d9;
+    }
+
+    .video-container {
+      display: none;
+      margin-top: 12px;
+    }
+
+    video {
+      width: 100%;
+      border-radius: 10px;
+      background: #000;
+    }
+  </style>
+</head>
+<body>
+
+<h2>📚 منصة الكورسات</h2>
+
+<div class="controls">
+  <select id="sectionSelect">
+    <option value="">اختر القسم</option>
+  </select>
+
+  <select id="courseSelect" disabled>
+    <option value="">اختر الكورس</option>
+  </select>
+</div>
+
+<div id="content"></div>
+
+<script>
+  const sectionSelect = document.getElementById("sectionSelect");
+  const courseSelect = document.getElementById("courseSelect");
+  const content = document.getElementById("content");
+
+  const sectionApi = "https://backend.elkaed-academy.com/api/section/0";
+  const courseApi = "https://backend.elkaed-academy.com/api/course/";
+  const baseVideoUrl = "https://vz-a6f10925-914.b-cdn.net/{videoID}/720p/video.m3u8";
+
+  let sectionsData = [];
+
+  // تحميل الأقسام
+  fetch(sectionApi)
+    .then(res => res.json())
+    .then(result => {
+      sectionsData = result.data.sections;
+
+      sectionsData.forEach(section => {
+        if (section.courses.length > 0) {
+          const option = document.createElement("option");
+          option.value = section.id;
+          option.textContent = section.name_ar;
+          sectionSelect.appendChild(option);
+        }
+      });
+    });
+
+  // عند اختيار القسم
+  sectionSelect.addEventListener("change", () => {
+    courseSelect.innerHTML = '<option value="">اختر الكورس</option>';
+    content.innerHTML = "";
+    courseSelect.disabled = true;
+
+    const sectionId = sectionSelect.value;
+    if (!sectionId) return;
+
+    const section = sectionsData.find(s => s.id == sectionId);
+
+    section.courses.forEach(course => {
+      const option = document.createElement("option");
+      option.value = course.id;
+      option.textContent = course.name_ar;
+      courseSelect.appendChild(option);
+    });
+
+    courseSelect.disabled = false;
+  });
+
+  // عند اختيار الكورس
+  courseSelect.addEventListener("change", () => {
+    content.innerHTML = "";
+    const courseId = courseSelect.value;
+    if (!courseId) return;
+
+    fetch(courseApi + courseId)
+      .then(res => res.json())
+      .then(result => {
+        result.data.chapters.forEach(chapter => {
+          const chapterDiv = document.createElement("div");
+          chapterDiv.className = "chapter";
+
+          chapterDiv.innerHTML = `
+            <div class="chapter-title">${chapter.name_ar}</div>
+          `;
+
+          chapter.lectures.forEach((lecture, index) => {
+            const videoUrl = baseVideoUrl.replace("{videoID}", lecture.videoID);
+            const videoBoxId = `video-${lecture.videoID}`;
+
+            const lectureDiv = document.createElement("div");
+            lectureDiv.className = "lecture";
+
+            lectureDiv.innerHTML = `
+              <div class="lecture-title">${index + 1} - ${lecture.title}</div>
+              <button class="btn" onclick="toggleVideo('${videoBoxId}', '${videoUrl}')">
+                ▶ تشغيل الفيديو
+              </button>
+
+              <div class="video-container" id="${videoBoxId}">
+                <video controls></video>
+              </div>
+            `;
+
+            chapterDiv.appendChild(lectureDiv);
+          });
+
+          content.appendChild(chapterDiv);
+        });
+      });
+  });
+
+  function toggleVideo(containerId, videoUrl) {
+    const container = document.getElementById(containerId);
+    const video = container.querySelector("video");
+
+    if (container.style.display === "block") {
+      video.pause();
+      container.style.display = "none";
+      return;
+    }
+
+    container.style.display = "block";
+
+    if (Hls.isSupported()) {
+      const hls = new Hls();
+      hls.loadSource(videoUrl);
+      hls.attachMedia(video);
+    } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+      video.src = videoUrl;
+    }
+  }
+</script>
+
+</body>
+</html>
